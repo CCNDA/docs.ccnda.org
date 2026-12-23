@@ -10,7 +10,7 @@ import {themes as prismThemes} from 'prism-react-renderer';
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: 'CCNDA SDK 及 API文件',
+  title: '協會服務開發者文件',
   tagline: '「祂的量帶通遍天下，祂的言語傳到地極」詩篇 19:4',
   favicon: 'img/favicon.ico',
 
@@ -26,6 +26,8 @@ const config = {
   projectName: 'docs.ccnda.org', // Usually your repo name.
 
   onBrokenLinks: 'warn',
+  // 關掉 Docusaurus 內建的 baseUrl 提示橫幅（頁面原始碼裡會留一段 docusaurus.io 說明連結，2026-12-24 稽核第 13 點）
+  baseUrlIssueBanner: false,
   onBrokenMarkdownLinks: 'warn',
 
   // Even if you don't use internationalization, you can use this field to set
@@ -73,11 +75,20 @@ const config = {
     ({
       // Replace with your project's social card
       image: 'img/logo2.png',
+      // 只用淺色：協會官網 token 沒有深色版，不自創（2026-12-24）
+      colorMode: {
+        defaultMode: 'light',
+        disableSwitch: true,
+        respectPrefersColorScheme: false,
+      },
       navbar: {
-        title: 'CCNDA Docs',
+        title: '開發者文件',
         logo: {
-          alt: 'CCNDA Logo',
-          src: 'img/logo.png',
+          alt: '社團法人中華基督教網路發展協會',
+          src: 'img/ccnda-logo.jpg',
+          href: '/',
+          width: 156,
+          height: 32,
         },
         items: [
           {
@@ -85,6 +96,11 @@ const config = {
             sidebarId: 'tutorialSidebar',
             position: 'left',
             label: 'API 文件',
+          },
+          {
+            to: '/#apply',
+            label: '申請使用',
+            position: 'left',
           },
           {
             href: 'https://www.ccnda.org',
@@ -156,7 +172,7 @@ const config = {
             ],
           },
         ],
-        copyright: `© ${new Date().getFullYear()} 中華基督教網路發展協會 Chinese Christian Network Development Association`,
+        copyright: `© ${new Date().getFullYear()} 社團法人中華基督教網路發展協會 Chinese Christian Network Development Association`,
       },
     }),
 };

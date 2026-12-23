@@ -1,30 +1,34 @@
 /**
- * Any CSS included here will be global. The classic template
- * bundles Infima by default. Infima is a CSS framework designed to
- * work well for content-centric websites.
+ * 全站樣式（2026-12-24 改用協會官網 token，原本是 Docusaurus 範本綠色）
+ * 顏色只從 agent-shared/ccnda-design-guide.md 第一節「協會官網 ccnda.org」挑：
+ * 藍 #0366e7、深字 #313131、次字 #4a4a4a、淺底 #f2f2f2、次色磚紅 #C05530、成功綠 #627D47
+ * Infima 的 primary 深淺六階是從 #0366e7 算出來的（HLS 亮度 ±10%／15%／30%，Infima 建議做法），只用在連結 hover 等狀態。
+ * 深色模式關掉（docusaurus.config.js colorMode.disableSwitch），官網 token 沒有深色版，不自創。
  */
 
-/* You can override the default Infima variables here. */
 :root {
-  --ifm-color-primary: #2e8555;
-  --ifm-color-primary-dark: #29784c;
-  --ifm-color-primary-darker: #277148;
-  --ifm-color-primary-darkest: #205d3b;
-  --ifm-color-primary-light: #33925d;
-  --ifm-color-primary-lighter: #359962;
-  --ifm-color-primary-lightest: #3cad6e;
+  --ifm-color-primary: #0366e7;
+  --ifm-color-primary-dark: #035cd0;
+  --ifm-color-primary-darker: #0357c4;
+  --ifm-color-primary-darkest: #0247a2;
+  --ifm-color-primary-light: #0671fc;
+  --ifm-color-primary-lighter: #1177fc;
+  --ifm-color-primary-lightest: #348bfc;
+  --ifm-font-color-base: #313131;
+  --ifm-navbar-background-color: #fff;
   --ifm-code-font-size: 95%;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+
+  /* 首頁與元件用 */
+  --ccnda-ink: #313131;
+  --ccnda-bg: #f2f2f2;
+  --ccnda-muted: #4a4a4a;
+  --ccnda-panel: #fff;
+  --ccnda-edge: rgba(49, 49, 49, 0.14);
+  --ccnda-brick: #c05530;
+  --ccnda-green: #627d47;
 }
 
-/* For readability concerns, you should choose a lighter palette in dark mode. */
-[data-theme='dark'] {
-  --ifm-color-primary: #25c2a0;
-  --ifm-color-primary-dark: #21af90;
-  --ifm-color-primary-darker: #1fa588;
-  --ifm-color-primary-darkest: #1a8870;
-  --ifm-color-primary-light: #29d5b0;
-  --ifm-color-primary-lighter: #32d8b4;
-  --ifm-color-primary-lightest: #4fddbf;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+.navbar {
+  border-bottom: 3px solid var(--ifm-color-primary);
 }
