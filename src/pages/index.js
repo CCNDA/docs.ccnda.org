@@ -47,7 +47,6 @@ function Apply() {
 export default function Home() {
   return (
     <Layout
-      title="首頁"
       description="中華基督教網路發展協會公開服務的開發者文件：台灣聖經網新聞中心、活動訊息佈告、屬靈共同書目、華人教會機構名錄、以台灣聖經網帳號登入。">
       <Hero />
       <main className={styles.body}>
