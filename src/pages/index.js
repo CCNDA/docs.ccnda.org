@@ -14,10 +14,10 @@ function Hero() {
           協會服務開發者文件
         </Heading>
         <p className={styles.lead}>
-          中華基督教網路發展協會把經文、教會、活動、新聞與書目資料整理成公開服務。這裡說明怎麼把這些資料接到您的網站或
+          中華基督教網路發展協會把教會、活動、新聞與書目資料整理成公開服務。這裡說明怎麼把這些資料接到您的網站或
           App，讓更多人找到信仰資源。
         </p>
-        <p className={styles.verse}>「祂的量帶通遍天下，祂的言語傳到地極。」詩篇 19:4</p>
+        <p className={styles.verse}>「他的量帶通遍天下，他的言語傳到地極。」詩篇 19:4（和合本）</p>
       </div>
     </header>
   );
@@ -31,7 +31,7 @@ function Apply() {
       </Heading>
       <div className={styles.steps}>
         <ol>
-          <li>標示「免申請」的服務可以直接使用，請合理控制呼叫頻率（每秒不超過 1 次）。</li>
+          <li>先看各服務的說明頁：是否需要申請、呼叫限制，都寫在該頁。</li>
           <li>
             需要金鑰或帳號串接的服務，請來信 <Link href="mailto:info@ccnda.org">info@ccnda.org</Link>
             ，寫明服務名稱、使用目的、網站網址與聯絡人。

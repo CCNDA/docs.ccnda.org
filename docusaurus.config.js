@@ -11,7 +11,7 @@ import {themes as prismThemes} from 'prism-react-renderer';
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: '協會服務開發者文件',
-  tagline: '「祂的量帶通遍天下，祂的言語傳到地極」詩篇 19:4',
+  tagline: '「他的量帶通遍天下，他的言語傳到地極。」詩篇 19:4（和合本）',
   favicon: 'img/favicon.ico',
 
   // Set the production url of your site here
