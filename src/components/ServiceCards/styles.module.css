@@ -1,0 +1,59 @@
+/* 服務入口卡；顏色用 custom.css 的 --ccnda-* token（協會官網 token） */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: var(--ccnda-panel);
+  border: 1px solid var(--ccnda-edge);
+  border-radius: 8px;
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cardTitle {
+  font-size: 18px;
+  margin: 0;
+}
+
+.desc {
+  margin: 0;
+  color: var(--ccnda-muted);
+  font-size: 15px;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 13px;
+  border-radius: 8px;
+  padding: 1px 8px;
+  border: 1px solid var(--ccnda-edge);
+  color: var(--ccnda-muted);
+  margin-right: 6px;
+}
+
+.ok {
+  border-color: var(--ccnda-green);
+  color: var(--ccnda-green);
+}
+
+.soon {
+  border-color: var(--ccnda-brick);
+  color: var(--ccnda-brick);
+}
+
+.go {
+  margin-top: auto;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.pending {
+  margin-top: auto;
+  color: var(--ccnda-muted);
+  font-size: 15px;
+}
