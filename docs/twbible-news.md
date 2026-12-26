@@ -61,7 +61,7 @@ https://taiwanbible.com/m/news/rss.jsp?type=twb
 | `category` | 新聞來源，例如「台灣聖經網」「網友/機構提供」「教會公報」「Christianity Today」 |
 | `description` | 內文摘要：去掉 HTML 標籤與多餘空白後取前 200 字，超過時結尾加「...」。是純文字 |
 | `enclosure`、`media:content` | 封面圖網址（兩個欄位相同）。新聞沒有封面圖時兩個都不會出現。`enclosure` 的 `length` 固定是 `0`，不代表實際大小 |
-| `pubDate` | 新聞日期，RFC 822 格式。**只有日期**，時間一律是當天 `00:00:00 +0800` |
+| `pubDate` | 新聞日期，RFC 822 格式。**只有日期**，時間一律是當天 `00:00:00 +0800`。新聞日期格式異常時，這則會省略 `pubDate`，請容許缺這個欄位 |
 
 範例（節錄一則）：
 
