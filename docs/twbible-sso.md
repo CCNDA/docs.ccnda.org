@@ -41,21 +41,35 @@ description: 台灣聖經網 SSO 登入系統整合說明文件
 ```javascript
 twbible.init({
     client_id: YOUR_CLIENT_ID,    // 您的客戶端 ID
-    back: window.location.href,   // 登入成功後的回調網址
+    back: window.location.origin + window.location.pathname, // 登入成功後的回調網址（不要帶 ? 參數）
     container: "#twbible_login"   // 登入按鈕容器
 });
 ```
+
+> **`back` 不可以帶查詢字串（`?…`）。** 台灣聖經網是直接在 `back` 後面接上 `?token=…&state=…`，如果 `back` 本身已經有 `?`，回來的網址就會壞掉。請用 `window.location.origin + window.location.pathname`，不要用 `window.location.href`。`back` 的網域必須是您申請時登記的網域或它的子網域。
 
 ### 步驟 4：處理登入回調
 
 使用者在台灣聖經網登入後，會帶著 `token` 和 `state` 兩個網址參數回到 `back` 網址。SDK 會自動：
 
-1. 核對 `state` 是不是這個瀏覽器發出的；
+1. 核對 `state` 是不是這個瀏覽器發出的（見下方「⚠️ 目前 SDK 的 state 限制」）；
 2. 向台灣聖經網驗證 `token`；
 3. 成功後在 `window` 觸發 `twbible:login` 事件，`event.detail` 是使用者資料 `{ ID, Email, Name, Username, Avatar }`；
 4. 把網址上的 `token`、`state` 清掉。
 
 `event.detail` 適合拿來在畫面上顯示使用者名稱。**要在您的網站建立登入狀態，一定要把 `token` 送到您的伺服器，用公鑰驗證後再相信裡面的資料**（見「安全性驗證」）。因為 SDK 會清掉網址上的 `token`，請在呼叫 `twbible.init()` 之前先把它取下來。
+
+> **⚠️ 目前 SDK 的 state 限制**
+>
+> SDK 會自己產生一個 `state` 存在瀏覽器（`localStorage`），回來時拿網址上的 `state` 比對。但台灣聖經網伺服器不會採用 SDK 送來的 `state`，而是**自己另外產生一個**放回網址，所以兩者對不上，SDK 就不會去驗證 token，也**不會觸發 `twbible:login` 事件**。
+>
+> 在這個問題修好之前，建議改用**伺服器端流程**（協會的書目網、教會名錄就是這樣接的）：
+>
+> 1. 登入按鈕直接連到 `https://api.taiwanbible.com/sso/init.php?client_id=您的ID&back=您的回調網址`（`back` 一樣不帶查詢字串，記得做網址編碼）；
+> 2. 使用者回到 `back` 時，您的伺服器從網址取得 `token`；
+> 3. 伺服器用下方公鑰驗證 `token`（簽章、`iss`、`aud`、`exp`），通過後建立您自己的登入 session。
+>
+> 網址上的 `state` 是台灣聖經網產生的，您的網站無法事先知道它的值，所以不能拿來比對；防偽靠的是伺服器端驗證 token 的簽章與 `aud`。
 
 ## 📝 完整程式碼範例
 
@@ -79,11 +93,13 @@ twbible.init({
 
         twbible.init({
             client_id: YOUR_CLIENT_ID,
-            back: window.location.href,
+            back: window.location.origin + window.location.pathname, // 不要帶 ? 參數
             container: "#twbible_login"
         });
 
         // 步驟 4：處理登入回調
+        // ⚠️ 目前 SDK 的 state 核對會對不上，這個事件可能不會觸發（見上方「目前 SDK 的 state 限制」），
+        //    正式上線建議改用伺服器端流程。
         // 使用者登入後會帶著 ?token=…&state=… 回到 back 網址；
         // SDK 會先核對 state、向台灣聖經網驗證 token，成功後觸發 twbible:login，
         // 然後把網址上的 token、state 清掉。
@@ -111,24 +127,44 @@ iFic+aXN+vVoIGPc6/0htZ7k5jq2OWZaezq3/FazJxDZ5PSai+LuwlFsrQ==
 -----END PUBLIC KEY-----
 ```
 
+### 簽章格式：DER，不是標準 JOSE
+
+Token 的 header 寫的是 `ES256`，但第三段簽章是 **ASN.1 DER 格式**（解碼後約 70–72 bytes），不是 JWT 標準（JOSE）要求的 64 bytes `r||s`。所以：
+
+- `jsonwebtoken`、`jose` 這類標準 JWT 套件**會判定簽章無效**；
+- 請自己用 ECDSA P-256 + SHA-256 驗證「`header.payload`」這段字串，簽章以 DER 格式讀入（例如 Node.js 內建 `crypto.verify`，預設就是 DER；PHP 的 `openssl_verify` 也是 DER）；
+- 如果一定要用標準 JWT 套件，要先把簽章從 DER 轉成 64 bytes 的 `r||s` 再交給它。
+
 ### Node.js 驗證範例
 
 ```javascript
-const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 const fs = require('fs');
 
-const publicKey = fs.readFileSync('public.key');
+const publicKey = crypto.createPublicKey(fs.readFileSync('public.key'));
 
 function verifyToken(token) {
     try {
-        const decoded = jwt.verify(token, publicKey, {
-            algorithms: ['ES256'],
-            issuer: 'taiwanbible'
-        });
+        const [h, p, sig] = token.split('.');
+        const header = JSON.parse(Buffer.from(h, 'base64url').toString());
+        if (header.alg !== 'ES256') throw new Error('alg 不對');
+
+        // 台灣聖經網的簽章是 DER 格式；crypto.verify 預設 dsaEncoding 就是 'der'
+        const ok = crypto.verify(
+            'sha256',
+            Buffer.from(h + '.' + p),
+            { key: publicKey, dsaEncoding: 'der' },
+            Buffer.from(sig, 'base64url')
+        );
+        if (!ok) throw new Error('簽章無效');
+
+        const decoded = JSON.parse(Buffer.from(p, 'base64url').toString());
+        if (decoded.iss !== 'taiwanbible') throw new Error('iss 不對');
         // aud 是數字（您的 client_id），請自己比對
         if (Number(decoded.aud) !== Number(YOUR_CLIENT_ID)) {
             throw new Error('token 不是發給本站的');
         }
+        if (Number(decoded.exp) < Date.now() / 1000) throw new Error('token 已過期');
         return decoded;
     } catch (error) {
         console.error('Token verification failed:', error.message);
