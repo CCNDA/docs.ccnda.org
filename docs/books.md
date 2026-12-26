@@ -14,7 +14,7 @@ description: 屬靈共同書目（books.zh.church）公開唯讀 API：書目搜
 
 ### 不需要申請金鑰
 
-本頁列出的端點都**不需要登入，也不需要 API KEY**，直接送 `GET` 即可。短評、我的書庫等會員功能需要登入網站，不在公開 API 範圍內。
+本頁列出的端點都**不需要登入，也不需要 API KEY**，直接送 `GET` 即可。短評、我的書庫等互動與會員功能不在公開 API 範圍內（網站上看短評不用登入，但這些端點沒有開放給其他網站呼叫）。
 
 - 基本網址：`https://books.zh.church/api`
 - 回傳格式：JSON（`application/json; charset=utf-8`）
@@ -33,10 +33,10 @@ description: 屬靈共同書目（books.zh.church）公開唯讀 API：書目搜
 | 項目 | 說明 |
 | --- | --- |
 | 回應外層 | 成功時一律包在 `data` 裡：`{"data": ...}` |
-| 錯誤 | 回對應的 HTTP 狀態碼，內容是 `{"error": "說明"}`。例如書不存在是 404 `{"error":"找不到此書"}`，路徑打錯是 404 `{"error":"找不到端點"}` |
+| 錯誤 | 回對應的 HTTP 狀態碼，內容是 `{"error": "說明"}`。例如書不存在是 404 `{"error":"找不到此書"}`，路徑打錯是 404 `{"error":"找不到端點"}`；書目編號不是數字（例如 `/books/abc`）也算路徑打錯，回「找不到端點」 |
 | ID | `book_id`、`person_id`、`publisher_id`、`category_id` 都是數字 |
 | 只會出現上架書 | 下架的書不會出現在任何清單裡，查單本也會回 404；各處的 `book_count` 也只算上架書 |
-| 參數格式不對 | 數字參數帶了非數字、年份不是四位數、`lang` 不在清單裡時，**不會報錯，而是當作沒帶**。結果和預期不同時，請先檢查參數 |
+| 參數格式不對 | 篩選用的數字參數（`category`、`person`、`publisher`）帶了非數字、年份不是四位數、`lang` 不在清單裡時，**不會報錯，而是當作沒帶**。分頁與筆數參數（`page`、`per_page`、`limit`）帶了非數字或小於 1 時，會**當作 1**（例如 `per_page=abc` 只回 1 筆）。結果和預期不同時，請先檢查參數 |
 | 時間欄位 | `created_at`、`updated_at` 是 `YYYY-MM-DD HH:MM:SS` 字串，沒有帶時區 |
 | 出版日期 | `publish_date` 是字串，格式可能是 `YYYY`、`YYYY-MM` 或 `YYYY-MM-DD`，也可能是 null |
 
@@ -125,7 +125,7 @@ curl "https://books.zh.church/api/books?person=16760"
 curl "https://books.zh.church/api/books?publisher=2748&year_from=2020&year_to=2025"
 ```
 
-回應（節錄）：
+以查詢作者（`person=16760`）為例，回應（節錄）：
 
 ```json
 {
@@ -178,11 +178,11 @@ curl "https://books.zh.church/api/books/38080"
 | `binding` | 字串或 null | 裝訂，例如「平裝」 |
 | `language` | 字串或 null | 語言（原始寫法，未正規化） |
 | `isbn10` | 字串或 null | ISBN-10 |
-| `summary` | 字串或 null | 完整內容簡介 |
+| `summary` | 字串或 null | 完整內容簡介。注意：單本書目的 `summary_short` 是資料庫原值，沒有短介紹時是 null，不會像清單那樣自動取 `summary` 前 150 字 |
 | `keywords` | 字串或 null | 關鍵詞 |
 | `category_code` | 字串或 null | 分類代碼 |
 | `created_at`、`updated_at` | 字串 | 建檔、最後更新時間 |
-| `contributors` | 物件 | 依角色分組的貢獻者，鍵是角色代碼（例如 `author` 作者、`translator` 譯者），值是陣列，每人有 `person_id`、`name`、`name_en`、`credit_text`（書上原本的署名） |
+| `contributors` | 物件或 null | 沒有任何貢獻者時是 null。依角色分組的貢獻者，鍵是角色代碼（例如 `author` 作者、`translator` 譯者），值是陣列，每人有 `person_id`、`name`、`name_en`、`credit_text`（書上原本的署名） |
 | `editions` | 陣列 | 各書房收錄的版本，見下表 |
 | `buy_links` | 陣列 | 購書連結，見下表 |
 | `series_list` | 陣列 | 所屬叢書，每筆有 `series_name`、`series_number` |
