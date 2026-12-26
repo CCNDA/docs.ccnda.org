@@ -127,6 +127,8 @@ iFic+aXN+vVoIGPc6/0htZ7k5jq2OWZaezq3/FazJxDZ5PSai+LuwlFsrQ==
 -----END PUBLIC KEY-----
 ```
 
+> 公鑰以 https://api.taiwanbible.com/sso/sdk/jwt.pem 為準；更換時會通知已申請的 client。請不要把上面這段寫死在程式裡，定期從該網址更新。
+
 ### 簽章格式：DER，不是標準 JOSE
 
 Token 的 header 寫的是 `ES256`，但第三段簽章是 **ASN.1 DER 格式**（解碼後約 70–72 bytes），不是 JWT 標準（JOSE）要求的 64 bytes `r||s`。所以：
@@ -164,7 +166,10 @@ function verifyToken(token) {
         if (Number(decoded.aud) !== Number(YOUR_CLIENT_ID)) {
             throw new Error('token 不是發給本站的');
         }
-        if (Number(decoded.exp) < Date.now() / 1000) throw new Error('token 已過期');
+        const now = Date.now() / 1000;
+        if (Number(decoded.exp) < now) throw new Error('token 已過期');
+        // iat 要在 5 分鐘內（容許少量時鐘誤差）
+        if (Math.abs(now - Number(decoded.iat)) > 300) throw new Error('token 簽發時間不對');
         return decoded;
     } catch (error) {
         console.error('Token verification failed:', error.message);
@@ -214,6 +219,9 @@ function verifyToken(token) {
    * ✅ 檢查 Token 的過期時間（`exp`）
    * ✅ 檢查 `iss` 是 `taiwanbible`、`aud` 是您自己的 `client_id`（避免別的網站的 token 拿來您這裡用）
    * ✅ 要用 Email 對應您網站既有的帳號時，只在 `ev` 為 `1`（信箱已驗證）時才對應
+   * ✅ 檢查 `iat` 在 5 分鐘內，同一張 token 只收一次
+   * ✅ 收 token 的端點要防 CSRF（例如先在 session 記下「登入進行中」，回來時核對）
+   * ✅ 回調頁加 `<meta name="referrer" content="no-referrer">`，避免網址上的 token 經 Referer 外流
 2. **常見問題處理**
 
    ```javascript
@@ -230,7 +238,7 @@ function verifyToken(token) {
 | 參數        | 類型     | 說明              |
 | --------- | ------ | --------------- |
 | client_id | Number | 您的客戶端 ID        |
-| back      | String | 登入成功後的回調 URL    |
+| back      | String | 登入成功後的回調 URL（不可帶查詢字串 `?…`） |
 | container | String | 登入按鈕容器的 CSS 選擇器 |
 
 ### 事件
